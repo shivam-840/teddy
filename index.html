@@ -1,0 +1,219 @@
+<!doctype html>
+<html lang="hi">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"></head>
+<body>
+<title>Mera Teddy</title>
+<meta name="claude:search" content="A talking teddy bear page. Speak or type to the teddy and it answers; ask it to dance or sing and it does. You can add your own teddy photo and voice clips.">
+<style>
+:root{--bg:#ffeef3;--card:#fff;--ink:#4a2b20;--accent:#b83b63;--line:#f0c3d0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Nunito,system-ui,sans-serif}
+main{max-width:460px;margin:auto;padding-block:16px;padding-left:16px;padding-right:16px;text-align:center}
+h1{margin:0;font:700 2rem 'Baloo 2',cursive}
+#stage{height:330px;display:flex;align-items:flex-end;justify-content:center;overflow:hidden}
+#teddy{height:250px;width:250px;max-width:80%;transform-origin:bottom center}
+#teddy svg,#teddy img{width:100%;height:100%;object-fit:contain}
+.dance{animation:d .9s infinite ease-in-out}.talk{animation:t .35s infinite alternate}
+@keyframes d{0%,100%{transform:rotate(-12deg)}25%{transform:translateY(-22px)}50%{transform:rotate(12deg)}75%{transform:translateY(-22px) scaleX(-1)}}
+@keyframes t{to{transform:scale(1.04)}}
+.jump{animation:j .6s 4 ease-out}.spin{animation:sp 1s 2 linear}.walk{animation:w 3s ease-in-out}.sit{animation:si 3s ease-in-out}.yes{animation:y .6s 3}.no{animation:n .5s 3}.wave{animation:wv .6s 4}
+@keyframes j{45%{transform:translateY(-60px) scale(1.03)}80%{transform:scaleY(.94)}}
+@keyframes sp{to{transform:rotateY(360deg)}}
+@keyframes w{25%{transform:translateX(-90px) rotate(-4deg)}50%{transform:translateX(0) scaleX(-1)}75%{transform:translateX(90px) scaleX(-1) rotate(-4deg)}}
+@keyframes si{20%,80%{transform:scale(1.05,.65)}}
+@keyframes y{50%{transform:scaleY(.9) translateY(8px)}}
+@keyframes n{25%{transform:translateX(-22px)}75%{transform:translateX(22px)}}
+@keyframes wv{25%{transform:rotate(9deg)}75%{transform:rotate(-9deg)}}
+.bounce{animation:bn .5s infinite}.twirl{animation:tw 1.6s infinite linear}.slide{animation:sl 1.6s infinite ease-in-out}
+@keyframes bn{50%{transform:translateY(-35px) scale(.97,1.04)}}
+@keyframes tw{to{transform:rotateY(360deg)}}
+@keyframes sl{25%{transform:translateX(-60px) rotate(-10deg)}75%{transform:translateX(60px) rotate(10deg)}}
+@media (prefers-reduced-motion:reduce){#teddy{animation-duration:2.5s!important}}
+#say{background:var(--card);border:2px solid var(--line);border-radius:18px;padding:12px;min-height:24px}
+button{font:inherit;border:0;border-radius:22px;padding:9px 15px;margin:3px;background:var(--accent);color:#fff;cursor:pointer}
+#mic{font-size:1.25rem;padding:13px 30px}
+input{font:inherit;max-width:100%;color:var(--ink)}
+input[type=text],input[type=password]{box-sizing:border-box;width:100%;padding:10px 14px;border-radius:14px;border:2px solid var(--line);background:var(--card)}
+form{display:flex;gap:6px;margin:10px 0}
+details{background:var(--card);border-radius:18px;padding:12px;margin-top:14px;text-align:left}
+</style>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@700&family=Nunito&display=swap">
+<main>
+<h1>Mera Teddy 🧸</h1>
+<div id="stage"><div id="teddy">
+<svg viewBox="0 0 200 222"><g fill="#b9784a"><circle cx="55" cy="40" r="27"/><circle cx="145" cy="40" r="27"/><ellipse cx="100" cy="162" rx="55" ry="50"/><ellipse cx="40" cy="145" rx="19" ry="34" transform="rotate(35 40 145)"/><ellipse cx="160" cy="145" rx="19" ry="34" transform="rotate(-35 160 145)"/><circle cx="63" cy="200" r="20"/><circle cx="137" cy="200" r="20"/><circle cx="100" cy="80" r="62"/></g><g fill="#f2d3b0"><circle cx="55" cy="40" r="14"/><circle cx="145" cy="40" r="14"/><ellipse cx="100" cy="102" rx="31" ry="24"/><ellipse cx="100" cy="168" rx="32" ry="30"/></g><g fill="#2b1a12"><circle cx="78" cy="72" r="7"/><circle cx="122" cy="72" r="7"/><ellipse cx="100" cy="92" rx="11" ry="8"/></g><path d="M86 106q14 14 28 0" fill="none" stroke="#2b1a12" stroke-width="4" stroke-linecap="round"/></svg>
+</div></div>
+<p id="say" aria-live="polite">Mic dabao aur mujhse baat karo 💕</p>
+<button id="mic">🎤 Bolo</button>
+<form id="form"><input type="text" id="txt" aria-label="Teddy se kuchh kaho" placeholder="Ya yahan likho..."><button type="button" id="send">Bhejo</button></form>
+<details><summary>⚙️ Setup: photo aur apni awaaz (zaroori nahi)</summary>
+<p>Teddy ki photo<br><input type="file" id="photo" accept="image/*"></p>
+<div id="recs"></div>
+<p><b>Mere gaane jodo</b><br>Dance step chuno, phir audio file chuno. File ka naam bolne par wahi gaana bajega.<br>
+<select id="style" aria-label="Dance step"><option value="dance">Jhoomna</option><option value="bounce">Uchhalna</option><option value="twirl">Ghoomna</option><option value="slide">Idhar-udhar</option></select>
+<input type="file" id="songfile" accept="audio/*"></p>
+<ul id="list"></ul>
+<div id="own">
+<p>AI baatcheet ke liye free Gemini API key (<a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">yahan se lo</a>)<br><input type="password" id="key"></p>
+<button id="export">💾 Photo aur awaaz ke saath download</button>
+</div>
+</details>
+</main>
+<script>
+const SRC='<!doctype html>\n'+document.documentElement.outerHTML;
+const $=s=>document.querySelector(s), inClaude=!!window.claude;
+const D={}, history=[];
+const player=new Audio(); let ac,timer,run=0,recorder,sample=null,dict=null,listening=false,heard='',heardTimer,sampleReady;
+const say=t=>$('#say').textContent=t;
+function idb(mode,fn){return new Promise(ok=>{try{const o=indexedDB.open('teddy',1);o.onupgradeneeded=()=>o.result.createObjectStore('s');o.onerror=()=>ok();o.onsuccess=()=>{const r=fn(o.result.transaction('s',mode).objectStore('s'));r.onsuccess=()=>ok(r.result);r.onerror=()=>ok()}}catch(e){ok()}})}
+const save=(k,v)=>{D[k]=v;idb('readwrite',s=>s.put(v,k))};
+function showPhoto(){if(D.pic){const i=new Image();i.src=D.pic;i.alt='Teddy';$('#teddy').replaceChildren(i)}}
+(async()=>{
+  const built=document.getElementById('data'); if(built)Object.assign(D,JSON.parse(built.textContent));
+  delete D.photo; idb('readwrite',s=>s.delete('photo'));
+  for(const k of ['pic','dance','song','songs']){const v=await idb('readonly',s=>s.get(k));if(v)D[k]=v}
+  showPhoto();list();
+})();
+if(inClaude){$('#own').hidden=true;sampleReady=window.claude.use('sample').then(s=>sample=s).catch(()=>{});window.claude.use('dictation').then(d=>{dict=d;if(!d)return;
+  d.onFinal(e=>{heard+=e.text;clearTimeout(heardTimer);heardTimer=setTimeout(()=>d.stop(),900)});
+  d.onPartial(e=>{if(e.text){clearTimeout(heardTimer);say(heard+' '+e.text)}});
+  d.onState(e=>{listening=e.state!=='idle';$('#mic').textContent=listening?'👂 Sun raha hoon':'🎤 Bolo';if(!listening&&heard.trim()){const q=heard.trim();heard='';hear(q)}});
+})}
+function unlock(){ac=ac||new (window.AudioContext||window.webkitAudioContext)();ac.resume()}
+function stop(){run++;clearTimeout(timer);player.pause();window.speechSynthesis?.cancel();if(ac){ac.close();ac=null}$('#teddy').className=''}
+function speak(text){
+  say(text);const id=run,t=$('#teddy');if(!window.speechSynthesis)return;
+  const u=new SpeechSynthesisUtterance(text.replace(/[\p{Extended_Pictographic}\uFE0F]/gu,''));
+  u.lang=/[\u0900-\u097F]/.test(text)?'hi-IN':'en-IN';u.pitch=1.25;u.rate=0.95;
+  const vs=speechSynthesis.getVoices().filter(v=>v.lang.replace('_','-')===u.lang);
+  const v=[/natural|neural/i,/swara|neerja|lekha|veena|isha/i,/google/i,/female|heera|kalpana/i].map(r=>vs.find(x=>r.test(x.name))).find(Boolean)||vs[0];if(v)u.voice=v;
+  t.classList.add('talk');u.onend=u.onerror=()=>{if(id===run)t.classList.remove('talk')};speechSynthesis.speak(u);
+}
+function play(src,done){player.src=src;player.onended=done;player.play().catch(()=>{say('Awaaz nahi chali, button dobara dabao.');done()})}
+function note(freq,at,len,vol){
+  [[1,1],[2,.25],[3,.08]].forEach(([h,a])=>{const o=ac.createOscillator(),g=ac.createGain();o.frequency.value=freq*h;g.gain.setValueAtTime(.0001,at);g.gain.exponentialRampToValueAtTime(vol*a,at+.02);g.gain.exponentialRampToValueAtTime(.0001,at+len*1.4);o.connect(g).connect(ac.destination);o.start(at);o.stop(at+len*1.4)});
+}
+function tune(){unlock();[0,2,4,7,4,7,9,7,0,4,2,0,2,4,7,12,9,7,4,0].forEach((n,i)=>note(392*2**(n/12),ac.currentTime+.05+i*.3,.3,.18))}
+const MOVES={jump:'Ye koodaa! 🦘',spin:'Gol gol ghoom gaya! 🔄',walk:'Chal pada 🚶',sit:'Lo, baith gaya 🪑',wave:'Hello ji! 👋',yes:'Haan ji! 🙂',no:'Na na! 🙅'};
+const BUILTIN=[
+  {name:'twinkle twinkle',alt:/twinkle|ट्विंकल/,style:'dance',notes:'0 0 7 7 9 9 7- 5 5 4 4 2 2 0-'},
+  {name:'jingle bells',alt:/jingle|जिंगल/,style:'bounce',notes:'4 4 4- 4 4 4- 4 7 0 2 4--'},
+  {name:'happy birthday',alt:/birthday|janam ?din|बर्थडे|जन्मदिन/,style:'twirl',notes:'-5 -5 -3 -5 0 -1- -5 -5 -3 -5 2 0-'},
+  {name:'mary had a little lamb',alt:/\bmary\b|little lamb/,style:'slide',notes:'4 2 0 2 4 4 4- 2 2 2- 4 7 7- 4 2 0 2 4 4 4 4 2 2 4 2 0--'},
+  {name:'old macdonald',alt:/macdonald|mcdonald/,style:'bounce',notes:'0 0 0 -5 -3 -3 -5- 4 4 2 2 0--'},
+  {name:'london bridge',alt:/london/,style:'slide',notes:'7 9 7 5 4 5 7- 2 4 5- 4 5 7- 7 9 7 5 4 5 7- 2- 7- 4 0-'},
+  {name:'frere jacques',alt:/frere|jacques/,style:'twirl',notes:'0 2 4 0 0 2 4 0 4 5 7- 4 5 7-'},
+  {name:'teddy ka hindi gaana',alt:/^(hindi|हिंदी|हिन्दी)$/,style:'slide',notes:'0 4 7 4 5 9 7- 7 5 4 2 4 2 0- 0 4 7 4 5 9 7- 7 5 4 2 4 2 0-',words:'चंदा मामा झाँक रहे, तारे करें इशारा। टेडी नाचे छम छम छम, देखे आँगन सारा। हँस दो थोड़ा, गा लो थोड़ा, दिन है कितना प्यारा!'},
+  {name:'teddy ke bhojpuri gaana',alt:/^(bhojpuri|भोजपुरी)$/,style:'bounce',notes:'7 7 9 7 4 7 9- 9 7 4 2 4 4 0- 7 7 9 7 4 7 9- 9 7 4 2 4 4 0-',words:'अरे हमार टेडी भइया, कमर हिलावे ला। ढोलक बाजे धम धम धम, सबके नचावे ला। तनी तू हँस द, तनी तू गा द, मन हरसावे ला!'}];
+function findSong(q){
+  const s=q.toLowerCase();
+  return (D.songs||[]).find(x=>s.includes(x.name.toLowerCase()))||BUILTIN.find(x=>x.alt.test(s)||x.alt.test(wanted(q)));
+}
+function sing(x){
+  stop();unlock();const t=$('#teddy'),rest=()=>t.className='';t.className=x.style;say('🎵 '+x.name+' 🎵');
+  if(x.src)return play(x.src,rest);
+  let at=ac.currentTime;
+  for(const n of x.notes.split(' ')){
+    const len=.38*(1+(n.length-n.replace(/(?<=\d)-+$/,'').length));
+    note(523*2**(parseInt(n)/12),at,len,x.words?.06:.18);at+=len;
+  }
+  if(x.words)speakOnly(x.words);
+  timer=setTimeout(rest,Math.max((at-ac.currentTime)*1000+200,x.words?13000:0));
+}
+function wanted(q){
+  return q.toLowerCase().replace(/[?!.,।]/g,' ').split(/\s+/).filter(w=>w&&!/^(mujhe|muje|hume|ek|ye|yeh|wo|vo|koi|achha|accha|acha|sa|wala|ka|ki|song|gaana|gana|gaao|gao|sunao|suna|sunaao|sunado|do|na|play|bajao|sing|please|teddy|zara|jara|मुझे|एक|ये|यह|कोई|गाना|गाओ|सुनाओ|सॉन्ग|बजाओ|दो|ना)$/.test(w)).join(' ');
+}
+function missing(name){
+  stop();unlock();speak('ये गाना मेरे पास नहीं है। यूट्यूब पर सुनो, मैं नाचता हूँ।');
+  const a=document.createElement('a');a.href='https://www.youtube.com/results?search_query='+encodeURIComponent(name+' song');a.target='_blank';a.rel='noopener';a.textContent=' ▶️ YouTube par "'+name+'" sunein';
+  $('#say').append(document.createElement('br'),a);const t=$('#teddy');t.className=/bhojpuri|भोजपुरी/i.test(name)?'bounce':'slide';timer=setTimeout(()=>t.className='',8000);
+}
+function act(a,reply){
+  stop();unlock();const t=$('#teddy'),rest=()=>t.className='';
+  if(a==='stop')return say('Theek hai 🤫');
+  if(a==='dance'){t.className='dance';say(reply||'Ye lo, mera dance! 💃');if(D.dance)return play(D.dance,()=>{tune();timer=setTimeout(rest,6000)});tune();timer=setTimeout(rest,6000);return}
+  if(a==='song'){t.className='dance';say('🎵 La la la, main gaata hoon 🎵');if(D.song)return play(D.song,rest);tune();timer=setTimeout(()=>{speak('ला ला ला, मैं हूँ प्यारा दोस्त तुम्हारा। साथ में नाचो, दिन हो जाए न्यारा!');t.className='dance';timer=setTimeout(rest,7000)},6000);return}
+  if(MOVES[a]){void t.offsetWidth;t.className=a;timer=setTimeout(rest,3100);return reply?speakOnly(reply):say(MOVES[a])}
+  speak(reply);
+}
+function speakOnly(text){speak(text);$('#teddy').classList.remove('talk')}
+function simple(q){
+  const s=q.toLowerCase(),no=/\bmat\b|\bnahi\b|don'?t|मत|नहीं/.test(s);
+  if(/\bruk|stop|bas karo|\bchup|रुक|बस करो|चुप/.test(s))return 'stop';
+  if(no)return null;
+  if(/dance|naach|\bnach|डांस|नाच/.test(s))return 'dance';
+  if(/song|gaana|\bgana\b|\bgao\b|\bsing\b|सॉन्ग|गाना|गाओ/.test(s))return 'song';
+  for(const [a,r] of [['jump',/jump|koodo|kudo|uchhlo|uchlo|कूद|उछल/],['spin',/spin|ghoom|ghum|घूम/],['walk',/walk|\bchalo\b|chal ke|चलो|चलकर/],['sit',/\bsit\b|baith|beth|बैठ/],['wave',/hello|\bhi\b|namaste|wave|हेलो|हैलो|नमस्ते/],['yes',/haan bolo|sir hilao|हाँ बोलो/]])if(r.test(s))return a;
+  return null;
+}
+const rules='You are a cute, child-safe talking teddy bear. Reply to exactly what the person said, in their language (Hindi, Hinglish or English), in 1 or 2 short sentences. Write Hindi and Hinglish replies in Devanagari script so they are pronounced properly. Set "action" to one of "dance","song","jump","spin","walk","sit","wave" only if the person asks you to do it now (wave also for a greeting), "stop" if they ask you to stop, "yes" or "no" when your reply is a plain yes or no, otherwise "none". Do nothing else they did not ask. If they ask for a particular song by name, set action "song" and add "song" with its title. Never write out song lyrics. Answer with only JSON like {"reply":"...","action":"none"}.';
+async function gemini(key){
+  for(const m of ['gemini-3.8-flash','gemini-flash-latest']){
+    const r=await fetch('https://generativelanguage.googleapis.com/v1beta/models/'+m+':generateContent',{method:'POST',headers:{'Content-Type':'application/json','x-goog-api-key':key},body:JSON.stringify({system_instruction:{parts:[{text:rules}]},contents:history.map(h=>({role:h.role==='assistant'?'model':'user',parts:[{text:h.content}]})),generationConfig:{responseMimeType:'application/json'}})});
+    if(r.status===404)continue;
+    const j=await r.json();if(!r.ok)throw new Error(j.error?.message);
+    return JSON.parse(j.candidates[0].content.parts[0].text);
+  }
+  throw new Error('Model nahi mila');
+}
+async function hear(q){
+  stop();say('Soch raha hoon...');await sampleReady;const quick=simple(q),key=$('#key').value.trim();
+  const no=/\bmat\b|\bnahi\b|don'?t|मत|नहीं/i.test(q), asks=/sunao|suna|bajao|\bplay\b|\bgao\b|gaao|song|gaana|\bgana\b|\bsing\b|गाना|गाओ|सुनाओ|बजाओ/i.test(q);
+  if(!no&&asks&&/sunao|sunaao|sunado|suna do|bajao|\bplay\b|\bgao\b|gaao|\bsing\b|सुनाओ|बजाओ|गाओ/i.test(q)){
+    const x=findSong(q);if(x)return sing(x);
+    if(quick==='song'){const name=wanted(q);if(name)return missing(name)}
+  }
+  if(quick==='stop'||!(sample||key))return quick?act(quick):speak('ये मुझे समझ नहीं आया। बातचीत के लिए AI चालू करना होगा।');
+  say('Soch raha hoon...');const id=run;
+  while(history.length>6)history.splice(0,2);
+  history.push({role:'user',content:q});
+  try{
+    const a=sample?await sample.json([{role:'user',content:rules},...history],{modelTier:'quick',cache:false}):await gemini(key);
+    const reply=String(a.reply||'Hmm!');history.push({role:'assistant',content:reply});
+    if(id!==run)return;
+    if(a.action==='song'&&a.song){const x=findSong(String(a.song));return x?sing(x):missing(String(a.song))}
+    act(a.action,reply);
+  }catch(e){history.pop();if(id!==run)return;if(quick)act(quick);else say('AI se jawab nahi mila ('+(e.code||e.message)+'). Thodi der baad try karo.')}
+}
+document.querySelectorAll('[data-a]').forEach(b=>b.onclick=()=>act(b.dataset.a));
+function send(){const v=$('#txt').value.trim();if(!v)return say('Pehle box mein kuchh likho ✍️');say('Soch raha hoon...');try{unlock()}catch(e){}$('#txt').value='';hear(v).catch(e=>say('Kuchh gadbad hui: '+e.message))}
+$('#send').onclick=send;
+$('#txt').onkeydown=e=>{if(e.key==='Enter'&&!e.isComposing){e.preventDefault();send()}};
+$('#form').onsubmit=e=>e.preventDefault();
+$('#mic').onclick=()=>{
+  unlock();
+  if(dict){if(listening)return dict.stop();stop();heard='';return dict.start({language:'hi'}).catch(e=>say('Mic nahi chala ('+e.code+'). Neeche likh kar bhejo.'))}
+  const R=window.SpeechRecognition||window.webkitSpeechRecognition;
+  if(!R)return say('Is browser mein mic nahi chalta. Chrome try karo ya likho.');
+  stop();const r=new R();r.lang='hi-IN';r.onresult=e=>hear(e.results[0][0].transcript);r.onerror=()=>say('Mic nahi chala. Permission do ya likh kar bhejo.');say('Sun raha hoon... 👂');r.start();
+};
+const read=f=>new Promise(ok=>{const r=new FileReader();r.onload=()=>ok(r.result);r.readAsDataURL(f)});
+$('#photo').onchange=async e=>{const f=e.target.files[0];if(!f)return;const i=new Image();i.onload=()=>{const k=Math.min(1,700/Math.max(i.width,i.height)),c=document.createElement('canvas');c.width=i.width*k;c.height=i.height*k;c.getContext('2d').drawImage(i,0,0,c.width,c.height);save('pic',c.toDataURL('image/png'));showPhoto()};i.src=await read(f)};
+for(const [k,label] of [['dance','Dance ki line ("Ye lo, mera dance dekho!")'],['song','Mera gaana']]){
+  const d=document.createElement('div');
+  d.innerHTML='<p><b></b></p><input type="file" accept="audio/*"> <button>🔴 Record</button>';
+  d.querySelector('b').textContent=label;
+  d.querySelector('input').onchange=async e=>{if(e.target.files[0]){save(k,await read(e.target.files[0]));say('Awaaz save ho gayi ✅')}};
+  const b=d.querySelector('button');b.hidden=inClaude;
+  b.onclick=async()=>{
+    if(recorder){if(recorder.b===b)recorder.stop();return}
+    try{const st=await navigator.mediaDevices.getUserMedia({audio:true}),m=new MediaRecorder(st),c=[];
+      m.ondataavailable=e=>c.push(e.data);
+      m.onstop=async()=>{st.getTracks().forEach(t=>t.stop());save(k,await read(new Blob(c,{type:m.mimeType})));recorder=null;b.textContent='✅ Dobara record'};
+      m.b=b;recorder=m;m.start();b.textContent='⏹️ Stop';
+    }catch(e){say('Mic nahi mila. Audio file chuno.')}
+  };
+  $('#recs').append(d);
+}
+function list(){
+  $('#list').replaceChildren(...(D.songs||[]).map((x,i)=>{const li=document.createElement('li'),b=document.createElement('button');li.textContent=x.name+' ';b.textContent='Hatao';b.onclick=()=>{save('songs',D.songs.filter((_,j)=>j!==i));list()};li.append(b);return li}));
+}
+$('#songfile').onchange=async e=>{const f=e.target.files[0];if(!f)return;const name=f.name.replace(/\.[^.]+$/,'').replace(/[_-]+/g,' ').trim();save('songs',[...(D.songs||[]),{name,style:$('#style').value,src:await read(f)}]);list();e.target.value='';say('"'+name+'" jud gaya ✅')};
+$('#export').onclick=()=>{
+  const doc=new DOMParser().parseFromString(SRC,'text/html');
+  doc.getElementById('data')?.remove();
+  const data=doc.createElement('script');data.id='data';data.type='application/json';data.textContent=JSON.stringify(D).replace(/</g,'\\u003c');
+  const main=[...doc.scripts].pop();main.before(data);
+  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['<!doctype html>\n'+doc.documentElement.outerHTML],{type:'text/html'}));a.download='index.html';a.click();
+};
+</script>
+</body></html>
